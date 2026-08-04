@@ -11,9 +11,16 @@ func (a *responseAccumulator) estimatedOutputTokens() int {
 }
 
 // resolvedUsage returns the best available input and output token counts.
-// Priority: metadata/metering > pre-counted (tiktoken) > contextUsage estimate > 0.
+// Priority: upstream counts (metadata/metering) > pre-counted (tiktoken) >
+// contextUsage estimate > 0.
+//
+// The gate is the token counts themselves, never the arrival of a
+// metadataEvent. Kiro emits that event at the end of every turn but usually
+// without a tokenUsage object, so treating its arrival as "authoritative usage
+// received" pinned reported usage to zero and made every fallback below
+// unreachable.
 func (a *responseAccumulator) resolvedUsage() (inputTokens, outputTokens int) {
-	if a.HasMetadata || a.InputTokens > 0 || a.OutputTokens > 0 {
+	if a.InputTokens > 0 || a.OutputTokens > 0 {
 		return a.InputTokens, a.OutputTokens
 	}
 	if a.PreCountedInputTokens > 0 {

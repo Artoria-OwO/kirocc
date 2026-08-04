@@ -85,9 +85,6 @@ func TestAccumulator_Metadata(t *testing.T) {
 		Type: "metadataEvent", InputTokens: 100, OutputTokens: 50,
 		CacheReadInputTokens: 20, CacheWriteInputTokens: 10,
 	})
-	if !acc.HasMetadata {
-		t.Fatal("expected HasMetadata")
-	}
 	if acc.InputTokens != 100 || acc.OutputTokens != 50 {
 		t.Fatalf("tokens = %d/%d", acc.InputTokens, acc.OutputTokens)
 	}

@@ -66,7 +66,6 @@ func (a *responseAccumulator) ProcessEvent(e kiroproto.Event) EventDelta {
 		a.processToolUseEvent(e, &d)
 
 	case kiroproto.EventMetadata:
-		a.HasMetadata = true
 		a.InputTokens = e.InputTokens
 		a.OutputTokens = e.OutputTokens
 		a.CacheReadInputTokens = e.CacheReadInputTokens
@@ -80,7 +79,10 @@ func (a *responseAccumulator) ProcessEvent(e kiroproto.Event) EventDelta {
 			a.HasCredits = true
 			a.Credits = e.Credits
 		}
-		if !a.HasMetadata {
+		// metadataEvent wins when it actually carried a tokenUsage object, but
+		// it usually does not — in that case metering is the only upstream
+		// count available, so fill from it rather than keeping zeros.
+		if a.InputTokens == 0 && a.OutputTokens == 0 {
 			a.InputTokens = e.InputTokens
 			a.OutputTokens = e.OutputTokens
 		}

@@ -41,8 +41,10 @@ type responseAccumulator struct {
 	ToolCalls      []ToolCall
 	HasToolUse     bool
 	ToolParseError bool
-	// Token usage.
-	HasMetadata           bool
+	// Token usage. Zero means "no upstream count available" and triggers the
+	// fallback chain in resolvedUsage; there is deliberately no
+	// "metadataEvent seen" flag, because that event arrives on every turn
+	// without necessarily carrying a tokenUsage object.
 	InputTokens           int
 	OutputTokens          int
 	CacheReadInputTokens  int
